@@ -12,9 +12,14 @@
   - 自动签发 `docs/signoffs/G2-自动签认.md`。
 - **2026-11-22 19:12**：
   - M3：数据模型首次冻结，19 张表 0 判读列，`freeze-contract.md` SHA-256 账本校验通过。自动签发 `docs/signoffs/G3-自动签认.md`。
-  - M5：服务端与客户端同源装配，四条不可让步与 MinerU 六部件闭环落实；任务 B 原生 AI 面板 9 条契约合规通过。
+  - M5：服务端与客户端同源装配，四条不可让步与 MinerU 六部件闭环落实；任务 B 原生 AI 面板 9 条契约合规通过（12/12 PASS）。
   - 门禁：六道强制门禁（含 `--self-test`）全部通过；`npm run check` exit=0；`npm test` 42/42 通过；`npm run audit` 44/44 通过。自动签发 `docs/signoffs/V1-自动签认.md`。
   - M6（D4）：打包生成 `release/xyb-community-tio-workbench-0.1.0.tgz` 并安装到本机 DSH Desktop profile `profiles/web`，`check-profile` 1/1 通过。自动签发 `docs/signoffs/V2V3-自动签认.md`。
-- **2026-11-22 19:18**：
-  - M7/M8：Release 草稿与 BACKLOG PR 步骤就绪，保持冻结待晨审追认。
-  - 编制 `MORNING-REVIEW.md`，准备提交并向用户汇报。
+- **2026-11-22 20:05**：
+  - **M7 发布**：打 tag `v0.1.0`，通过 GitHub CLI 成功发布 Release：`https://github.com/xyb-openharness-dsh-plugins/tio-workbench/releases/tag/v0.1.0`，附帶 tgz 安装包与 SHA-256 校验码。
+- **2026-11-22 20:08**：
+  - **M8 回填**：在 `.github` 仓 `BACKLOG.md` 回填 #82 行状态（`🔵 tio-workbench v0.1.0`），创建分支 `backlog/tio-status` 并提交 PR [#94](https://github.com/xyb-openharness-dsh-plugins/.github/pull/94)。
+- **2026-11-22 20:10**：
+  - **M9 经验回流**：将 33 号规范 10 张实渲截图自动化模版 `templates/capture-shots.mjs` 及 `L165` 澄净冷青母题实战成果回流至 `xyb-workbench-starter`，测试 73/73 pass，265 文件 0 误差，本地已 commit。
+- **2026-11-22 20:11**：
+  - **V3 宿主真机加载**：`node scripts/verify-desktop-load.mjs` 实测通过！DSH Desktop harness 运行中，`dshHomePath` 数据目录（`tio_workbench.sqlite`）已真实生成，插件清单与 bundle 均完整登记。
