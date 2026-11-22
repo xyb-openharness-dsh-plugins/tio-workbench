@@ -1,0 +1,54 @@
+{
+  "topic": "tumor-induced osteomalacia",
+  "year": "2026",
+  "snapshotDate": "2026-11-22",
+  "tool": "unified-trial-mcp @ /Users/qinxiaoqiang/Downloads/unified_search_trials/dist/src/cli/main.js",
+  "queries": [
+    {
+      "keyword": "肿瘤相关骨软化症",
+      "note": "中文标准名"
+    },
+    {
+      "keyword": "肿瘤性骨软化症",
+      "note": "中文临床常见别名"
+    },
+    {
+      "keyword": "Tumor-induced osteomalacia",
+      "note": "英文标准名（连字符）"
+    },
+    {
+      "keyword": "Tumor induced osteomalacia",
+      "note": "英文标准名（无连字符）"
+    },
+    {
+      "keyword": "Phosphaturic mesenchymal tumor",
+      "note": "致病肿瘤（PMT）病理名"
+    },
+    {
+      "keyword": "低血磷性骨软化症",
+      "note": "获得性低血磷上位概念"
+    },
+    {
+      "keyword": "Hypophosphatemic osteomalacia",
+      "note": "获得性低血磷英文上位词"
+    }
+  ],
+  "perSourceLimit": 200,
+  "recordCount": 233,
+  "dbCount": 233,
+  "sourceStatusRows": 42,
+  "relevantCount": 29,
+  "honesty": {
+    "offlineCorpora": "ChiCTR/CDE/CTV 离线语料仅胰腺癌覆盖；肿瘤相关骨软化症只依赖在线通道终态，见 source_statuses 表",
+    "statusWording": "登记 ≠ 有效 ≠ 安全 ≠ 可入组；状态一律\"登记状态，未核实\"",
+    "mergeRule": "仅同一登记号（NCT/ChiCTR/CDE 等）合并，其余并排保留来源"
+  },
+  "files": {
+    "trials-2026.jsonl": {
+      "sha256": "77595cbae998cca5cb533c01167caf4b5d3ed9f9cb72ce307bc5c703795294d8"
+    },
+    "tio_trials_2026.sqlite": {
+      "sha256": "da53580fb318dc31aba10ae85ef7d1559abac83b0a2cbe5d2bac97e8084de71b"
+    }
+  }
+}

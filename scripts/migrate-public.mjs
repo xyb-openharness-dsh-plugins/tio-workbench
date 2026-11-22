@@ -1,18 +1,23 @@
 #!/usr/bin/node
 /**
- * public/ 定点移植（小愈宝 HealPal 版）：**复制原型 → 定点替换**，不手抄。
+ * public/ 定点移植（小磷宝 PhosPal · TIO 工作台版）：**复制原型 → 定点替换**，不手抄。
  *
  * 替换点（只有这些，其它与原型逐字符相同——ui-parity 口径）：
  *   1. index.html：加 noindex；「交互原型」条改开发版措辞；ver-chip 与页脚版本/构建日期
  *      走 __VERSION_DISPLAY__ / __BUILD_DATE__ 占位（server.js 注入，两种形态同一份文件）；
- *   2. app.js：APP_INFO 版本/构建走占位符；boot 后追加「bootstrap 混合数据源」块——
- *      宿主形态拉 /api/bootstrap（读模型还原 demo 形状，parity 由测试断言），
+ *   2. app.js：SHOW_STYLE_PICKER 置 false（开发版剔除风格预览选择器）；APP_INFO 版本/构建走占位符；
+ *      boot 后追加「bootstrap 混合数据源」块——宿主形态拉 /api/bootstrap（读模型还原 demo 形状，parity 由测试断言），
  *      file:// 与拉取失败一律回退演示数据（禁裸 throw，禁白屏）。
- *   3. style.css / demo-data.js / primer-data.js / primer.js / primer.css：逐字节复制。
+ *   3. style.css / demo-data.js / primer-data.js / primer.js / primer.css / trial-match.js：逐字节复制。
  *
- * 用法：node scripts/migrate-public.mjs [--check]
+ * 内置 L162 三道闸：
+ *   ① sub() 函数 replacement + 替换未命中直接抛；
+ *   ② assertHtmlIntegrity()（属性缺闭引号 / 标签内嵌 < / script·style 开闭不平衡）；
+ *   ③ assertCodeIntegrity()（源里 $$( 在产物里必须一个不少）+ SHOW_STYLE_PICKER 必须置 false。
+ *
+ * 用法：node scripts/migrate-public.mjs [--check] [--self-test]
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,16 +27,18 @@ const OUT = join(ROOT, 'public');
 const CHECK = process.argv.includes('--check');
 const FILES = ['index.html', 'app.js', 'style.css', 'demo-data.js', 'primer-data.js', 'primer.js', 'primer.css', 'trial-match.js'];
 
-const TITLE_OLD = '<title>小愈宝 HealPal · 天疱疮工作台（交互原型 v0.2）</title>';
-const TITLE_NEW = '<title>小愈宝 HealPal · 天疱疮工作台</title>\n<meta name="robots" content="noindex,nofollow">';
+const TITLE_OLD = '<title>小磷宝 PhosPal · 肿瘤相关骨软化症工作台（交互原型 v0.2）</title>'; // leftover-allow: 定点移植替换源常量
+const TITLE_NEW = '<title>小磷宝 PhosPal · 肿瘤相关骨软化症工作台</title>\n<meta name="robots" content="noindex,nofollow">';
 const BAR_OLD = '    <span>交互原型 v0.2 · 全部为模拟资料 · 合成示例</span>\n    <span>仅本页演示 · 未接入 DSH/AI</span>';
 const BAR_NEW = '    <span>开发版 · 本机数据 · 不上传 · AI 面板由宿主提供 · 业务数据仍为演示内容直到导入真实资料</span>\n    <span>版本 <b>__VERSION_DISPLAY__</b></span>';
-const CHIP_OLD = '<span class="ver-chip" id="ver-chip">v0.2.0</span>';
+const CHIP_OLD = '<span class="ver-chip" id="ver-chip">v0.1.0</span>';
 const CHIP_NEW = '<span class="ver-chip" id="ver-chip">__VERSION_DISPLAY__</span>';
-const FOOT_OLD = '<b id="app-version">v0.2.0</b><em id="app-build">2026-11-10</em>';
+const FOOT_OLD = '<b id="app-version">v0.1.0</b><em id="app-build">2026-11-22</em>';
 const FOOT_NEW = '<b id="app-version">__VERSION_DISPLAY__</b><em id="app-build">__BUILD_DATE__</em>';
-const APPINFO_OLD = "var APP_INFO = { version: 'v0.2.0', build: '2026-11-10' }";
+const APPINFO_OLD = "var APP_INFO = { version: 'v0.1.0', build: '2026-11-22' }";
 const APPINFO_NEW = "var APP_INFO = { version: '__VERSION_DISPLAY__', build: '__BUILD_DATE__' }";
+const PICKER_ON = 'var SHOW_STYLE_PICKER = true';
+const PICKER_OFF = 'var SHOW_STYLE_PICKER = false';
 
 const BOOT_BLOCK = `
 
@@ -55,23 +62,23 @@ const BOOT_BLOCK = `
     if (!b || !Array.isArray(b.profiles) || !b.profiles.length || b.TODAY == null) throw new Error('bootstrap 形状不符')
     window.DEMO_DATA.TODAY = b.TODAY
     window.DEMO_DATA.profiles = b.profiles
-    var app = window.__PERI_APP__
+    var app = window.TIO_APP
     if (app && app.render) {
       app.state.profileId = b.profiles[0].id
       app.state.page = 'dash'
       app.state.sub = {}
       app.state.range = 'all'
-      app.state.picked = { CRP: true, ESR: true, WBC: false, cTnI: false, 'NT-proBNP': false, ALT: false, Cr: false, '体温': false }
+      app.state.picked = { '血磷': true, 'FGF23': true, '空腹钙': false, 'TmP/GFR': false, 'iPTH': false, '1,25(OH)2D': false, 'ALP': false, '血肌酐': false }
       app.state.showEpisodes = true
       app.state.flipped = {}
       app.render()
     }
-    window.__PERI_API_BASE__ = apiBase
+    window.TIO_API_BASE = apiBase
     console.info('[workbench] 已切换到本机数据库数据（' + b.profiles.length + ' 个档案）')
   }).catch(function (e) {
     console.warn('[workbench] bootstrap 不可用，继续使用演示数据：', String(e && e.message || e))
   });
-})();`
+})();`;
 
 /* ============ 注入纪律（L162） ============
  * 两条都踩过真机：①「替换没命中」= 静默 no-op，页面还用旧文案；
@@ -125,7 +132,10 @@ function migrateIndex(s) {
 }
 
 function migrateApp(s) {
-  const out = sub(s, APPINFO_OLD, APPINFO_NEW, 'APP_INFO') + BOOT_BLOCK;
+  const withPickerOff = sub(s, PICKER_ON, PICKER_OFF, 'SHOW_STYLE_PICKER');
+  const out = sub(withPickerOff, APPINFO_OLD, APPINFO_NEW, 'APP_INFO') + BOOT_BLOCK;
+  if (/var SHOW_STYLE_PICKER = true/.test(out)) throw new Error('开发版仍开启风格选择器（SHOW_STYLE_PICKER 应为 false）');
+  if (!out.includes(PICKER_OFF)) throw new Error('开发版缺少 SHOW_STYLE_PICKER = false 开关');
   return assertCodeIntegrity(out, [s, BOOT_BLOCK], 'app.js');
 }
 
@@ -134,6 +144,10 @@ function expected(name) {
   if (name === 'index.html') return migrateIndex(src);
   if (name === 'app.js') return migrateApp(src);
   return src;
+}
+
+export function hasPrototype() {
+  return existsSync(SRC) && FILES.every((f) => existsSync(join(SRC, f)));
 }
 
 export { FILES, migrateIndex, migrateApp, expected, SRC, OUT };
@@ -147,7 +161,7 @@ function check() {
     if (current !== want) problems.push(`public/${f} 与原型定点移植产物不一致（跑 npm run build:public 后人工复核 diff）`);
   }
   if (problems.length) { console.error('✗ public/ 与 prototypes/v0.2 定点移植不一致：\n  ' + problems.join('\n  ')); process.exit(1); }
-  console.log(`✓ public/ 七件与 prototypes/v0.2 定点移植一致（index.html/app.js 仅白名单替换点，其余五件逐字节相同）`);
+  console.log(`✓ public/ 八件与 prototypes/v0.2 定点移植一致（index.html/app.js 仅白名单替换点，其余六件逐字节相同）`);
 }
 
 function build() {
