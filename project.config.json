@@ -1,0 +1,19 @@
+{
+  "packageName": "@xyb-community/tio-workbench",
+  "title": "小磷宝 PhosPal · 肿瘤相关骨软化症工作台",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/tio-workbench",
+  "description": "肿瘤相关骨软化症（TIO）患者与照护者的本机优先工作台：血磷与钙磷骨代谢趋势监测（P/TmP:GFR/FGF23/ALP）、致病微小肿瘤（PMT）多模态显像排查与手术病理记录、口服中性磷酸盐与活性维生素D替代治疗按次登记、骨痛活动度与复诊准备清单",
+  "slug": "tio",
+  "layoutMode": "business-first",
+  "businessWidth": 0.65,
+  "targetUsers": "肿瘤相关骨软化症（TIO）患者与照护者",
+  "scenario": "长期低磷血症患者的血磷与钙磷代谢指标监测、微小致病肿瘤全身多部位显像排查、口服磷酸盐溶液每日多剂次服药与胃肠道副作用记录、骨痛肌无力评分与就诊问题清单准备",
+  "coreFlow": [
+    "进入速览看最近血磷值、未发作天数、近期服药方案",
+    "在化验页按钙磷骨代谢四组记录血磷、TmP/GFR、FGF23、ALP",
+    "在肿瘤排查页记录 68Ga-DOTATATE PET/CT 等显像与手术病理",
+    "在治疗页按次登记每日口服中性磷酸盐与骨化三醇剂量及腹泻副作用",
+    "在就诊准备页整理带去门诊的低磷病程与近期疑问清单"
+  ],
+  "completion": "血磷与骨代谢长期趋势一图秀可回顾、致病肿瘤排查多模态事件可追溯、每日多剂次补磷可核对、就诊问题清单可导出"
+}

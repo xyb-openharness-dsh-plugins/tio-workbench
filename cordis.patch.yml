@@ -1,0 +1,5 @@
+- insert:
+    - id: tio-main
+      name: "@xyb-community/tio-workbench"
+      config:
+        root: !!js dshHomePath('tio')
