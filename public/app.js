@@ -390,6 +390,28 @@
         var endpointsHtml = ''
         var circlesHtml = ''
 
+        // 4 条水平参考网格线（小粉宝同款）
+        var gridHtml = ''
+        for (var gi = 0; gi <= 4; gi++) {
+          var gy = pad + gi * ((h - pad * 2) / 4)
+          gridHtml += '<line class="grid" x1="' + pad + '" x2="' + (w - pad) + '" y1="' + gy + '" y2="' + gy + '"/>'
+        }
+        var axisHtml = '<line class="axis" x1="' + pad + '" x2="' + (w - pad) + '" y1="' + (h - pad) + '" y2="' + (h - pad) + '"/>'
+
+        // 日期刻度 X 轴 Ticks（小粉宝同款）
+        var allDates = Array.from(new Set(allRows.flatMap(function (s) { return s.rows.map(function (r) { return r.date }) }))).sort()
+        var dateTicksHtml = ''
+        if (allDates.length > 0) {
+          var step = Math.max(1, Math.floor(allDates.length / 5))
+          for (var di = 0; di < allDates.length; di += step) {
+            var dx = pad + di * ((w - pad * 2) / Math.max(1, allDates.length - 1))
+            dateTicksHtml += '<text class="axis-tick-text" x="' + dx.toFixed(1) + '" y="' + (h - pad + 18) + '" text-anchor="middle">' + allDates[di].slice(5) + '</text>'
+          }
+          if ((allDates.length - 1) % step !== 0) {
+            dateTicksHtml += '<text class="axis-tick-text" x="' + (w - pad).toFixed(1) + '" y="' + (h - pad + 18) + '" text-anchor="middle">' + allDates[allDates.length - 1].slice(5) + '</text>'
+          }
+        }
+
         allRows.forEach(function (series) {
           var rows = series.rows
           var vals = rows.map(function (x) { return x.value })
@@ -397,32 +419,36 @@
           var pts = rows.map(function (r, i) {
             var x = pad + i * ((w - pad * 2) / Math.max(1, rows.length - 1))
             var y = h - pad - (vmax === vmin ? (h - pad * 2) / 2 : (r.value - vmin) / (vmax - vmin) * (h - pad * 2))
-            return { x: x, y: y, val: r.value, unit: r.unit, date: r.date }
+            return { x: x, y: y, val: r.value, unit: r.unit, date: r.date, method: r.method, org: r.org }
           })
           var color = METRIC_COLORS[series.key] || '#1f5f5b'
           if (pts.length > 1) {
             var d = smoothPath(pts)
-            pathsHtml += '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>'
+            pathsHtml += '<path class="line" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>'
           }
           pts.forEach(function (pt, idx) {
             var isEnd = idx === pts.length - 1
-            if (pts.length === 1 || isEnd) {
-              circlesHtml += '<circle cx="' + pt.x + '" cy="' + pt.y + '" r="5" fill="' + color + '"/>'
-            }
+            var isFirst = idx === 0
+            // 小粉宝同款渐进半径：末点 5.2，起点 4.6，中间点 4.0，单点 5.2
+            var r = pts.length === 1 ? 5.2 : (isEnd ? 5.2 : (isFirst ? 4.6 : 4.0))
+            circlesHtml += '<circle class="pt" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + r + '" fill="' + color + '" data-metric="' + esc(series.key) + '" data-val="' + pt.val + '" data-unit="' + esc(pt.unit) + '" data-date="' + pt.date + '" data-org="' + esc(pt.org || '') + '" data-method="' + esc(pt.method || '') + '"><title>' + esc(series.key) + ': ' + pt.val + ' ' + esc(pt.unit) + ' · ' + pt.date + '</title></circle>'
             if (isEnd) {
-              endpointsHtml += '<text x="' + (pt.x + 8) + '" y="' + (pt.y + 4) + '" fill="' + color + '" font-size="12">' + pt.val + ' ' + pt.unit + '</text>'
+              endpointsHtml += '<text class="endpoint-label" x="' + (pt.x + 8).toFixed(1) + '" y="' + (pt.y + 4).toFixed(1) + '" fill="' + color + '">' + pt.val + ' ' + pt.unit + '</text>'
             }
           })
         })
 
         var episodeRects = ''
         if (state.showEpisodes) {
-          episodeRects = '<rect x="80" y="20" width="120" height="250" fill="rgba(186,67,40,.08)"/><text x="90" y="40" fill="#ba4328" font-size="11">骨痛发作期</text>'
+          episodeRects = '<g class="band"><rect x="80" y="20" width="120" height="250" fill="var(--wb-viz-marker-abnormal, #ba4328)"/><text class="band-label" x="90" y="40" fill="#ba4328">骨痛发作期</text></g>'
         }
 
-        chartSvg = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);">' +
-          episodeRects + pathsHtml + circlesHtml + endpointsHtml +
-          '</svg>'
+        chartSvg = '<div class="chart-wrap">' +
+          '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--line);">' +
+          gridHtml + axisHtml + dateTicksHtml + episodeRects + pathsHtml + circlesHtml + endpointsHtml +
+          '</svg>' +
+          '<div id="chart-tooltip" class="chart-tip" role="tooltip"></div>' +
+          '</div>'
       }
 
       return head('化验一图秀', SUBTITLES.labs, 'labs') + subnav('labs') + controls + '<div id="chart-panel" class="card">' + chartSvg + '</div>'
@@ -1236,6 +1262,33 @@
       state.agentWidth = Math.min(45, Math.max(25, state.agentWidth - 2))
       $('#agent-pane').style.width = state.agentWidth + '%'
       this.setAttribute('aria-valuenow', state.agentWidth)
+    }
+  })
+
+  /* 一图秀节点悬浮提示（小粉宝同款高保真交互） */
+  document.addEventListener('mouseover', function (e) {
+    var pt = e.target.closest('.chart .pt')
+    var tip = $('#chart-tooltip')
+    if (pt && tip) {
+      var metric = pt.getAttribute('data-metric')
+      var val = pt.getAttribute('data-val')
+      var unit = pt.getAttribute('data-unit')
+      var date = pt.getAttribute('data-date')
+      var org = pt.getAttribute('data-org')
+      var method = pt.getAttribute('data-method')
+      tip.innerHTML = '<b>' + esc(metric) + ': ' + esc(val) + ' ' + esc(unit) + '</b><span>' + esc(date) + (org ? ' · ' + esc(org) : '') + (method ? ' (' + esc(method) + ')' : '') + '</span>'
+      var rect = pt.getBoundingClientRect()
+      var parentRect = tip.parentElement ? tip.parentElement.getBoundingClientRect() : { left: 0, top: 0 }
+      tip.style.left = (rect.left - parentRect.left + rect.width / 2) + 'px'
+      tip.style.top = (rect.top - parentRect.top) + 'px'
+      tip.classList.add('on')
+    }
+  })
+  document.addEventListener('mouseout', function (e) {
+    var pt = e.target.closest('.chart .pt')
+    var tip = $('#chart-tooltip')
+    if (pt && tip) {
+      tip.classList.remove('on')
     }
   })
 

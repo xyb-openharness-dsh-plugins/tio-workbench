@@ -589,6 +589,125 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
   .scroll-hint { display: block; }
 }
 
+/* ---------- 一图秀（参考小粉宝曲线与节点高保真交互规范） ---------- */
+.chart-wrap {
+  position: relative;
+  margin-top: 6px;
+}
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.chart .grid {
+  stroke: var(--line, #e2d3da);
+  stroke-width: 1px;
+  stroke-dasharray: 4 4;
+  opacity: 0.55;
+}
+.chart .axis {
+  stroke: var(--line-strong, #c8bead);
+  stroke-width: 1.2px;
+}
+.chart .axis-tick-text {
+  fill: var(--muted, #6e6456);
+  font-size: 10.5px;
+  font-family: inherit;
+}
+.chart .band {
+  opacity: 0.12;
+}
+.chart .band-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface, #fff);
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+}
+.chart .line {
+  fill: none;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chartDraw 0.85s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+.chart .pt {
+  stroke: #ffffff;
+  stroke-width: 1.8px;
+  cursor: pointer;
+  animation: chartPop 0.28s ease both;
+  transition: r 0.14s ease, stroke-width 0.14s ease;
+}
+.chart .pt:hover,
+.chart .pt.active {
+  r: 6.6px;
+  stroke-width: 2.4px;
+}
+.chart .endpoint-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  paint-order: stroke;
+  stroke: var(--surface, #ffffff);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+.chart-tip {
+  position: absolute;
+  z-index: 20;
+  background: var(--ink, #1f2a29);
+  color: #ffffff;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 11.5px;
+  line-height: 1.45;
+  pointer-events: none;
+  transform: translate(-50%, -125%);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+.chart-tip.on {
+  opacity: 1;
+}
+.chart-tip b {
+  font-weight: 600;
+  display: block;
+}
+.chart-tip span {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+@keyframes chartDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes chartPop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+  .chart .line {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .chart .pt {
+    animation: none !important;
+  }
 }
